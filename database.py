@@ -35,6 +35,13 @@ DATABASE_URL = DATABASE_URL.strip().strip('"').strip("'")
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
+# SQLAlchemy 2.1 maps the bare ``postgresql://`` URL to the newer psycopg 3
+# driver.  This project declares ``psycopg2-binary`` instead, so make the
+# driver explicit.  Without this, importing the app fails on Vercel with
+# ``ModuleNotFoundError: No module named 'psycopg'`` before any route runs.
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+
 # Phân biệt cấu hình engine cho SQLite (local) và PostgreSQL (Supabase)
 IS_SQLITE = DATABASE_URL.startswith("sqlite")
 IS_POSTGRES = DATABASE_URL.startswith("postgresql")
