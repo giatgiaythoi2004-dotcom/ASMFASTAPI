@@ -8,7 +8,6 @@ from pathlib import Path  # Xử lý đường dẫn file an toàn
 from dotenv import load_dotenv  # Tự động nạp biến môi trường từ file .env khi chạy local
 from sqlalchemy import create_engine  # Tạo engine kết nối DB cho SQLAlchemy
 from sqlalchemy.orm import declarative_base, sessionmaker  # Khai báo ORM model và tạo session làm việc với DB
-from sqlalchemy.pool import NullPool  # Phù hợp transaction pooler của Supabase trên serverless
 
 # Nạp các biến từ file .env (nếu có) vào os.environ
 load_dotenv()
@@ -59,14 +58,16 @@ if IS_SQLITE:
         connect_args={"check_same_thread": False},
     )
 else:
-    # Supabase transaction pooler (cổng 6543) đã có pool ở phía server.
-    # NullPool tránh giữ connection giữa các invocation serverless của Vercel.
+    # Tái sử dụng một connection pool nhỏ trong mỗi instance serverless.
+    # NullPool mở lại TCP/SSL tới Supabase ở mọi request và làm UI chậm rõ rệt.
     is_transaction_pooler = ":6543/" in DATABASE_URL
-    postgres_options = {"pool_pre_ping": True}
-    if is_transaction_pooler or os.getenv("VERCEL", "").strip():
-        postgres_options["poolclass"] = NullPool
-    else:
-        postgres_options.update({"pool_recycle": 300, "pool_size": 2, "max_overflow": 0})
+    postgres_options = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+        "pool_size": 1 if is_transaction_pooler else 2,
+        "max_overflow": 0,
+        "pool_use_lifo": True,
+    }
     engine = create_engine(DATABASE_URL, **postgres_options)
 
 # Tạo SessionLocal để mỗi request API/UI mở 1 phiên làm việc riêng với database
