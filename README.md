@@ -1,6 +1,6 @@
 # Order AI FastAPI
 
-Ứng dụng quản lý đơn hàng bằng FastAPI, SQLAlchemy, Logistic Regression/TF-IDF và BackgroundTasks tạo email cho đơn hàng High.
+Ứng dụng quản lý đơn hàng bằng FastAPI, SQLAlchemy và Logistic Regression/TF-IDF.
 
 ## Chạy local
 
@@ -21,11 +21,10 @@ Khi chưa có `DATABASE_URL`, ứng dụng dùng SQLite `orders.db`. Có thể g
 
 ```text
 DATABASE_URL=postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require
-OPENAI_API_KEY=...
 API_KEY=...
 ```
 
-Không commit `.env` hoặc secret vào repository. `DATABASE_URL` và `OPENAI_API_KEY` phải được nhập trong Vercel Project Settings > Environment Variables cho Production/Preview/Development phù hợp.
+Không commit `.env` hoặc secret vào repository. `DATABASE_URL` và `API_KEY` phải được nhập trong Vercel Project Settings > Environment Variables cho Production/Preview/Development phù hợp.
 
 ## Deploy Vercel
 

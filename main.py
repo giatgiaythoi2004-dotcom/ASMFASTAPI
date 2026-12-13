@@ -1,5 +1,5 @@
 # ==============================================================================
-# main.py - Ứng dụng FastAPI quản lý đơn hàng, AI Priority & Email BackgroundTask
+# main.py - Ứng dụng FastAPI quản lý đơn hàng và AI Priority
 # Hỗ trợ chạy local (SQLite) và deploy online (Vercel + Supabase PostgreSQL)
 # ==============================================================================
 
@@ -9,7 +9,6 @@ import os  # Đọc biến môi trường API_KEY
 from pathlib import Path  # Xác định đường dẫn tuyệt đối cho thư mục templates (chuẩn Vercel)
 
 from fastapi import (  # Các thành phần cốt lõi của FastAPI
-    BackgroundTasks,
     Depends,
     FastAPI,
     Form,
@@ -25,7 +24,6 @@ from sqlalchemy import text  # Chạy câu lệnh SQL kiểm tra kết nối DB 
 from sqlalchemy.orm import Session  # Quản lý phiên làm việc với database
 
 from database import Base, DATABASE_URL, SessionLocal, engine  # Cấu hình DB (SQLite hoặc Supabase)
-from email_generator import process_high_priority_email_task  # Module 3: Soạn email nền bằng OpenAI
 import models  # Các bảng ORM: Customer, Product, Order, OrderItem, OrderLog
 from priority_classifier import (  # Module 2: Mô hình Logistic Regression (.pkl)
     is_model_loaded,
@@ -330,7 +328,6 @@ def orders_ui(
 
 @app.post("/orders/ui")
 def create_order_ui(
-    background_tasks: BackgroundTasks,
     customer_name: str = Form(...),
     customer_mobile: str = Form("0000000000"),
     customer_address: str = Form("Chưa cập nhật"),
@@ -343,7 +340,7 @@ def create_order_ui(
     status: str = Form("Pending"),
     db: Session = Depends(get_db),
 ):
-    """Xử lý form thêm đơn hàng mới; nếu priority là High sẽ chạy nền soạn email OpenAI."""
+    """Xử lý form thêm đơn hàng mới."""
     parsed_date = datetime.now()
     if order_date.strip():
         try:
@@ -390,10 +387,6 @@ def create_order_ui(
     )
     db.commit()
     logger.info("UI tạo đơn #%s (priority=%s)", order.id, resolved_priority)
-
-    # Module 3: Nếu đơn hàng có priority là "High", kích hoạt BackgroundTasks soạn email & lưu OrderLogs
-    if resolved_priority == "High":
-        background_tasks.add_task(process_high_priority_email_task, order.id)
 
     return RedirectResponse(url="/orders/ui", status_code=303)
 
@@ -533,10 +526,9 @@ def list_order_logs(db: Session = Depends(get_db)):
 )
 def create_order(
     payload: schemas.OrderCreate,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
-    """Tạo đơn hàng mới qua API JSON; tự động phân loại & chạy nền soạn email nếu là High."""
+    """Tạo đơn hàng mới qua API JSON và tự động phân loại priority."""
     customer = _get_or_create_customer(
         db=db,
         customer_id=payload.customer_id,
@@ -586,10 +578,6 @@ def create_order(
     db.commit()
     db.refresh(order)
     logger.info("API tạo đơn #%s (priority=%s)", order.id, resolved_priority)
-
-    # Module 3: Nếu đơn hàng có priority là "High", kích hoạt BackgroundTasks soạn email & lưu OrderLogs
-    if resolved_priority == "High":
-        background_tasks.add_task(process_high_priority_email_task, order.id)
 
     return serialize_order(order)
 
