@@ -57,15 +57,19 @@ def preprocess_raw_dataset(raw_path: Path = RAW_DATASET_PATH, output_path: Path 
     df["line_total"] = (df["Quantity"] * df["UnitPrice"]).round(2)
     invoice_total = df.groupby("InvoiceNo")["line_total"].transform("sum")
     invoice_quantity = df.groupby("InvoiceNo")["Quantity"].transform("sum")
+    # Use quantity as a currency-independent operational signal.  The amount
+    # remains a secondary signal because UCI is recorded in GBP while the UI
+    # may receive VND, USD, or another currency.
     high_value = invoice_total >= invoice_total.quantile(0.80)
-    high_quantity = invoice_quantity >= invoice_quantity.quantile(0.80)
+    high_quantity = df["Quantity"] >= 10
     low_value = invoice_total <= invoice_total.quantile(0.20)
-    low_quantity = invoice_quantity <= invoice_quantity.quantile(0.20)
+    low_quantity = df["Quantity"] <= 2
     df["priority"] = "Medium"
     df.loc[high_value | high_quantity, "priority"] = "High"
     df.loc[low_value & low_quantity, "priority"] = "Low"
     df["product_description"] = df.apply(lambda row: (
         f"{row['Description']} | Country: {row['Country']} | Quantity: {int(row['Quantity'])} | "
+        f"Order Size: {'Bulk' if row['Quantity'] >= 10 else 'Standard' if row['Quantity'] >= 3 else 'Small'} | "
         f"Unit Price: {row['UnitPrice']:.2f} | Order Total: {invoice_total.loc[row.name]:.2f}"
     ), axis=1)
     customer = df["CustomerID"].fillna("").astype(str) if "CustomerID" in df else ""

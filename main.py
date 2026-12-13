@@ -116,6 +116,8 @@ def build_priority_features(
     if country.strip():
         parts.append(f"Country: {country.strip()}")
     parts.append(f"Quantity: {max(1, quantity)}")
+    size_band = "Bulk" if quantity >= 10 else "Standard" if quantity >= 3 else "Small"
+    parts.append(f"Order Size: {size_band}")
     parts.append(f"Unit Price: {max(0.0, unit_price):.2f}")
     computed_total = order_total if order_total is not None else max(0, quantity) * max(0.0, unit_price)
     parts.append(f"Order Total: {max(0.0, computed_total):.2f}")
