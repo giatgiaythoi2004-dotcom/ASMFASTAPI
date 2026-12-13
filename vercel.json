@@ -12,15 +12,5 @@
       "src": "/(.*)",
       "dest": "main.py"
     }
-  ],
-  "functions": {
-    "main.py": {
-      "maxDuration": 60,
-      "includeFiles": [
-        "templates/**",
-        "priority_model.pkl",
-        "order_priority_dataset.csv"
-      ]
-    }
-  }
+  ]
 }
