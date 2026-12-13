@@ -72,60 +72,65 @@
 </head>
 
 <body>
-    <h1>Cập nhật Đơn hàng #{{ order.order_id }}</h1>
+    <h1>Sửa đơn hàng #{{ order.order_id }}</h1>
     <div class="card">
         <form action="/orders/ui/{{ order.order_id }}/edit" method="POST">
             <div class="field">
-                <label for="customer_name">Tên khách hàng (customer_name)</label>
+                <label for="customer_name">Tên khách hàng</label>
                 <input id="customer_name" type="text" name="customer_name" value="{{ order.customer_name }}" required>
             </div>
             <div class="field">
-                <label for="customer_mobile">Số điện thoại (mobile)</label>
+                <label for="customer_mobile">Số điện thoại</label>
                 <input id="customer_mobile" type="text" name="customer_mobile" value="{{ order.customer_mobile }}"
                     required>
             </div>
             <div class="field">
-                <label for="customer_address">Địa chỉ (address)</label>
+                <label for="customer_address">Địa chỉ giao hàng</label>
                 <input id="customer_address" type="text" name="customer_address" value="{{ order.customer_address }}"
                     required>
             </div>
             <div class="field">
-                <label for="product">Sản phẩm (product)</label>
+                <label for="product">Tên sản phẩm</label>
                 <input id="product" type="text" name="product" value="{{ order.product }}" required>
             </div>
             <div class="field">
-                <label for="product_description">Mô tả sản phẩm (product_description)</label>
+                <label for="product_description">Mô tả / ghi chú đơn hàng</label>
                 <input id="product_description" type="text" name="product_description"
                     value="{{ order.product_description }}" required>
             </div>
             <div class="field">
-                <label for="quantity">Số lượng (quantity)</label>
+                <label for="quantity">Số lượng</label>
                 <input id="quantity" type="number" min="1" name="quantity" value="{{ order.quantity }}" required>
             </div>
             <div class="field">
-                <label for="unit_price">Đơn giá (price)</label>
+                <label for="unit_price">Đơn giá</label>
                 <input id="unit_price" type="number" step="0.01" min="0" name="unit_price"
                     value="{{ order.unit_price }}" required>
             </div>
             <div class="field">
-                <label for="order_date">Ngày đặt hàng (order_date)</label>
+                <label for="order_date">Ngày đặt hàng</label>
                 <input id="order_date" type="datetime-local" name="order_date" value="{{ order.order_date_input }}">
             </div>
             <div class="field">
-                <label for="priority">Mức độ ưu tiên (priority)</label>
+                <label for="priority">Mức độ ưu tiên</label>
                 <select id="priority" name="priority">
-                    <option value="High" {% if order.priority=="High" %}selected{% endif %}>High</option>
-                    <option value="Medium" {% if order.priority=="Medium" %}selected{% endif %}>Medium</option>
-                    <option value="Low" {% if order.priority=="Low" %}selected{% endif %}>Low</option>
+                    <option value="High" {% if order.priority=="High" %}selected{% endif %}>Cao</option>
+                    <option value="Medium" {% if order.priority=="Medium" %}selected{% endif %}>Trung bình</option>
+                    <option value="Low" {% if order.priority=="Low" %}selected{% endif %}>Thấp</option>
                 </select>
             </div>
             <div class="field">
-                <label for="status">Trạng thái (status)</label>
-                <input id="status" type="text" name="status" value="{{ order.status }}" required>
+                <label for="status">Trạng thái đơn hàng</label>
+                <select id="status" name="status">
+                    <option value="Pending" {% if order.status=="Pending" %}selected{% endif %}>Chờ xử lý</option>
+                    <option value="Processing" {% if order.status=="Processing" %}selected{% endif %}>Đang xử lý</option>
+                    <option value="Shipped" {% if order.status=="Shipped" %}selected{% endif %}>Đang giao</option>
+                    <option value="Completed" {% if order.status=="Completed" %}selected{% endif %}>Hoàn tất</option>
+                </select>
             </div>
             <div class="actions">
-                <button type="submit" class="btn btn-save">Lưu cập nhật</button>
-                <a href="/orders/ui" class="btn btn-cancel">Quay lại</a>
+                <button type="submit" class="btn btn-save">Lưu thay đổi</button>
+                <a href="/orders/ui" class="btn btn-cancel">Hủy</a>
             </div>
         </form>
     </div>

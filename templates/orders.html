@@ -122,95 +122,100 @@
 </head>
 
 <body>
-    <h1>Quản lý Đơn hàng (Orders)</h1>
+    <h1>Quản lý đơn hàng</h1>
 
     <div class="card">
         <h2 style="margin-top: 0; font-size: 17px;">Tạo đơn hàng mới</h2>
-        <p class="meta">AI target: Order Priority — High / Medium / Low (Critical được gộp vào High).</p>
+        <p class="meta">AI dự đoán mức ưu tiên: Cao / Trung bình / Thấp.</p>
         <form action="/orders/ui" method="POST" class="grid">
             <div>
-                <label for="customer_name">Tên khách hàng (customer_name)</label>
+                <label for="customer_name">Tên khách hàng</label>
                 <input id="customer_name" type="text" name="customer_name" required>
             </div>
             <div>
-                <label for="customer_mobile">Số điện thoại (mobile)</label>
+                <label for="customer_mobile">Số điện thoại</label>
                 <input id="customer_mobile" type="text" name="customer_mobile" value="0901234567" required>
             </div>
             <div>
-                <label for="customer_address">Địa chỉ giao hàng (address)</label>
+                <label for="customer_address">Địa chỉ giao hàng</label>
                 <input id="customer_address" type="text" name="customer_address" value="TP. Hồ Chí Minh" required>
             </div>
 
             <div class="span-2">
-                <label for="product">Sản phẩm (product)</label>
+                <label for="product">Tên sản phẩm</label>
                 <input id="product" type="text" name="product" required>
             </div>
             <div>
-                <label for="category">Category</label>
-                <input id="category" type="text" name="category" placeholder="Technology">
+                <label for="category">Ngành hàng</label>
+                <input id="category" type="text" name="category" placeholder="Ví dụ: Công nghệ">
             </div>
             <div>
-                <label for="sub_category">Sub-category</label>
-                <input id="sub_category" type="text" name="sub_category" placeholder="Phones">
+                <label for="sub_category">Nhóm sản phẩm</label>
+                <input id="sub_category" type="text" name="sub_category" placeholder="Ví dụ: Điện thoại">
             </div>
             <div>
-                <label for="ship_mode">Ship mode</label>
+                <label for="ship_mode">Hình thức giao hàng</label>
                 <select id="ship_mode" name="ship_mode">
                     <option value="">Chưa chọn</option>
-                    <option>Same Day</option>
-                    <option>First Class</option>
-                    <option>Second Class</option>
-                    <option>Standard Class</option>
+                    <option value="Same Day">Trong ngày</option>
+                    <option value="First Class">Nhanh</option>
+                    <option value="Second Class">Tiêu chuẩn nhanh</option>
+                    <option value="Standard Class">Tiêu chuẩn</option>
                 </select>
             </div>
             <div>
-                <label for="segment">Segment</label>
+                <label for="segment">Nhóm khách hàng</label>
                 <select id="segment" name="segment">
                     <option value="">Chưa chọn</option>
-                    <option>Consumer</option>
-                    <option>Corporate</option>
-                    <option>Home Office</option>
+                    <option value="Consumer">Cá nhân</option>
+                    <option value="Corporate">Doanh nghiệp</option>
+                    <option value="Home Office">Văn phòng tại nhà</option>
                 </select>
             </div>
             <div>
-                <label for="shipping_cost">Shipping cost</label>
+                <label for="shipping_cost">Phí vận chuyển</label>
                 <input id="shipping_cost" type="number" step="0.01" min="0" name="shipping_cost" value="0">
             </div>
             <div>
-                <label for="order_date">Ngày đặt hàng (order_date)</label>
+                <label for="order_date">Ngày đặt hàng</label>
                 <input id="order_date" type="datetime-local" name="order_date">
             </div>
 
             <div>
-                <label for="quantity">Số lượng (quantity)</label>
+                <label for="quantity">Số lượng</label>
                 <input id="quantity" type="number" min="1" name="quantity" value="1" required>
             </div>
             <div>
-                <label for="price">Đơn giá (price)</label>
+                <label for="price">Đơn giá</label>
                 <input id="price" type="number" step="0.01" min="0" name="price" value="0" required>
             </div>
             <div>
-                <label for="status">Trạng thái (status)</label>
-                <input id="status" type="text" name="status" value="Pending" required>
+                <label for="status">Trạng thái đơn hàng</label>
+                <select id="status" name="status">
+                    <option value="Pending">Chờ xử lý</option>
+                    <option value="Processing">Đang xử lý</option>
+                    <option value="Shipped">Đang giao</option>
+                    <option value="Completed">Hoàn tất</option>
+                </select>
             </div>
 
             <div class="span-2">
-                <label for="product_description">Mô tả sản phẩm / ghi chú đơn (product_description)</label>
+                <label for="product_description">Mô tả / ghi chú đơn hàng</label>
                 <input id="product_description" type="text" name="product_description" required>
             </div>
             <div>
-                <label for="priority">Mức độ ưu tiên (priority)</label>
+                <label for="priority">Mức độ ưu tiên</label>
                 <select id="priority" name="priority">
-                    <option value="Auto" selected>Auto (AI)</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
+                    <option value="Auto" selected>Tự động (AI)</option>
+                    <option value="High">Cao</option>
+                    <option value="Medium">Trung bình</option>
+                    <option value="Low">Thấp</option>
                 </select>
             </div>
 
             <div class="span-3" style="display: flex; gap: 10px; align-items: center;">
                 <button type="submit" class="btn btn-primary">+ Thêm đơn hàng</button>
-                <button type="button" id="btn-predict" class="btn" style="background: #0f766e; color: #fff; font-weight: 600; padding: 10px 14px;">Dự đoán Priority (AI)</button>
+                <button type="button" id="btn-predict" class="btn" style="background: #0f766e; color: #fff; font-weight: 600; padding: 10px 14px;">Gợi ý mức ưu tiên</button>
                 <span id="predict-result" class="meta"></span>
             </div>
         </form>
@@ -254,7 +259,8 @@
                 const data = await res.json();
                 document.getElementById("priority").value = data.predicted_priority;
                 const pct = Math.round((data.confidence[data.predicted_priority] || 0) * 100);
-                out.textContent = `AI gợi ý: ${data.predicted_priority} (${pct}%)`;
+                const labels = { High: "Cao", Medium: "Trung bình", Low: "Thấp" };
+                out.textContent = `AI gợi ý: ${labels[data.predicted_priority] || data.predicted_priority} (${pct}%)`;
             } catch (error) {
                 console.error("Prediction failed", error);
                 out.textContent = "Không thể dự đoán lúc này. Vui lòng thử lại.";
@@ -275,26 +281,26 @@
 
     <form action="/orders/ui" method="GET" class="card" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
         <div>
-            <label for="filter_q">Tìm kiếm (khách hàng / sản phẩm / mô tả)</label>
+            <label for="filter_q">Tìm kiếm khách hàng, sản phẩm hoặc ghi chú</label>
             <input id="filter_q" type="text" name="q" value="{{ filter_q or '' }}" placeholder="Nhập từ khóa...">
         </div>
         <div>
-            <label for="filter_priority">Lọc Priority</label>
+            <label for="filter_priority">Lọc mức ưu tiên</label>
             <select id="filter_priority" name="priority">
                 <option value="">Tất cả</option>
-                <option value="High" {% if filter_priority == "High" %}selected{% endif %}>High</option>
-                <option value="Medium" {% if filter_priority == "Medium" %}selected{% endif %}>Medium</option>
-                <option value="Low" {% if filter_priority == "Low" %}selected{% endif %}>Low</option>
+                <option value="High" {% if filter_priority == "High" %}selected{% endif %}>Cao</option>
+                <option value="Medium" {% if filter_priority == "Medium" %}selected{% endif %}>Trung bình</option>
+                <option value="Low" {% if filter_priority == "Low" %}selected{% endif %}>Thấp</option>
             </select>
         </div>
         <div>
-            <label for="filter_status">Lọc Status</label>
+            <label for="filter_status">Lọc trạng thái</label>
             <select id="filter_status" name="status">
                 <option value="">Tất cả</option>
-                <option value="Pending" {% if filter_status == "Pending" %}selected{% endif %}>Pending</option>
-                <option value="Processing" {% if filter_status == "Processing" %}selected{% endif %}>Processing</option>
-                <option value="Shipped" {% if filter_status == "Shipped" %}selected{% endif %}>Shipped</option>
-                <option value="Completed" {% if filter_status == "Completed" %}selected{% endif %}>Completed</option>
+                <option value="Pending" {% if filter_status == "Pending" %}selected{% endif %}>Chờ xử lý</option>
+                <option value="Processing" {% if filter_status == "Processing" %}selected{% endif %}>Đang xử lý</option>
+                <option value="Shipped" {% if filter_status == "Shipped" %}selected{% endif %}>Đang giao</option>
+                <option value="Completed" {% if filter_status == "Completed" %}selected{% endif %}>Hoàn tất</option>
             </select>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -308,14 +314,14 @@
         <table>
             <thead>
                 <tr>
-                    <th>order_id</th>
-                    <th>customer_name</th>
-                    <th>product</th>
-                    <th>product_description</th>
-                    <th>total</th>
-                    <th>order_date</th>
-                    <th>priority</th>
-                    <th>status</th>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Sản phẩm</th>
+                    <th>Mô tả / ghi chú</th>
+                    <th>Tổng tiền</th>
+                    <th>Ngày đặt</th>
+                    <th>Ưu tiên</th>
+                    <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
             </thead>
@@ -331,8 +337,8 @@
                     <td>{{ o.product_description }}</td>
                     <td><strong>{{ o.total }}</strong></td>
                     <td>{{ o.order_date.strftime("%Y-%m-%d %H:%M") if o.order_date else "" }}</td>
-                    <td><strong>{{ o.priority }}</strong></td>
-                    <td>{{ o.status }}</td>
+                    <td><strong>{{ {"High": "Cao", "Medium": "Trung bình", "Low": "Thấp"}.get(o.priority, o.priority) }}</strong></td>
+                    <td>{{ {"Pending": "Chờ xử lý", "Processing": "Đang xử lý", "Shipped": "Đang giao", "Completed": "Hoàn tất"}.get(o.status, o.status) }}</td>
                     <td>
                         <div class="actions">
                             <a href="/orders/ui/{{ o.order_id }}/edit" class="btn btn-edit">Sửa</a>
@@ -351,19 +357,19 @@
     <p>Chưa có đơn hàng nào trong cơ sở dữ liệu.</p>
     {% endif %}
 
-    <h2>Lịch sử Email phản hồi AI (OrderLogs - Priority High)</h2>
+    <h2>Lịch sử email phản hồi AI (đơn ưu tiên cao)</h2>
     {% if order_logs %}
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>log_id</th>
-                    <th>order_id</th>
-                    <th>customer_name</th>
-                    <th>email_subject</th>
-                    <th>email_body</th>
-                    <th>ai_provider</th>
-                    <th>created_at</th>
+                    <th>Mã nhật ký</th>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Tiêu đề email</th>
+                    <th>Nội dung email</th>
+                    <th>Công cụ AI</th>
+                    <th>Thời gian tạo</th>
                 </tr>
             </thead>
             <tbody>
@@ -374,7 +380,7 @@
                     <td><strong>{{ log.customer_name }}</strong></td>
                     <td>{{ log.email_subject }}</td>
                     <td style="white-space: pre-line;">{{ log.email_body }}</td>
-                    <td>{{ log.ai_provider }}</td>
+                    <td>{{ "Mẫu dự phòng" if log.ai_provider == "fallback-template" else "OpenAI" }}</td>
                     <td>{{ log.created_at.strftime("%Y-%m-%d %H:%M") if log.created_at else "" }}</td>
                 </tr>
                 {% endfor %}
