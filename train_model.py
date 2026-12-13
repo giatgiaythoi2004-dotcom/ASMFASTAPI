@@ -5,6 +5,7 @@
 
 import pickle  # Lưu và đọc mô hình đã huấn luyện dưới dạng file .pkl
 from pathlib import Path  # Xử lý đường dẫn file an toàn trên Windows/Linux/Vercel
+import pandas as pd
 
 from sklearn.feature_extraction.text import TfidfVectorizer  # Vector hóa văn bản product_description
 from sklearn.linear_model import LogisticRegression  # Thuật toán phân loại Logistic Regression
@@ -12,7 +13,7 @@ from sklearn.metrics import accuracy_score, classification_report  # Đánh giá
 from sklearn.model_selection import train_test_split  # Chia dữ liệu train / test
 from sklearn.pipeline import Pipeline  # Gộp TF-IDF và Logistic Regression thành 1 pipeline
 
-from preprocess_data import CLEAN_DATASET_PATH, preprocess_raw_dataset  # Gọi module tiền xử lý dữ liệu thật
+from preprocess_data import CLEAN_DATASET_PATH, preprocess_raw_dataset
 
 # Đường dẫn thư mục gốc chứa file hiện tại
 BASE_DIR = Path(__file__).resolve().parent
@@ -22,10 +23,19 @@ MODEL_PATH = BASE_DIR / "priority_model.pkl"
 
 def train_and_save() -> None:
     """Tiền xử lý dữ liệu thật, vector hóa TF-IDF, huấn luyện Logistic Regression và lưu .pkl."""
-    # Bước 1: Chạy tiền xử lý dữ liệu thô từ Global Superstore -> order_priority_dataset.csv
+    # Bước 1: Đọc dữ liệu UCI thật và tạo nhãn nghiệp vụ minh bạch.
     df = preprocess_raw_dataset(output_path=CLEAN_DATASET_PATH)
-    print("Phân bố nhãn priority sau tiền xử lý:\n", df["priority"].value_counts().to_string())
+    print("[Train] Target distribution:\n", df["priority"].value_counts().to_string())
 
+    # Giới hạn 250k dòng giúp deploy/local train ổn định nhưng vẫn đủ dữ liệu đa dạng.
+    if len(df) > 250_000:
+        parts = []
+        for label, group in df.groupby("priority"):
+            parts.append(group.sample(
+                n=min(len(group), max(1, int(250_000 * len(group) / len(df)))),
+                random_state=42,
+            ))
+        df = pd.concat(parts, ignore_index=True)
     # Bước 2: Tách đặc trưng văn bản (X) và nhãn mục tiêu (y)
     X = df["product_description"]
     y = df["priority"]
@@ -51,13 +61,13 @@ def train_and_save() -> None:
     # Bước 6: Đánh giá độ chính xác trên tập test
     y_pred = pipeline.predict(X_test)
     acc = accuracy_score(y_test, y_pred)
-    print(f"\nTest Accuracy: {acc:.4f}")
-    print("\nClassification Report:\n", classification_report(y_test, y_pred, zero_division=0))
+    print(f"\n[Train] Test Accuracy: {acc:.4f}")
+    print("\n[Train] Classification Report:\n", classification_report(y_test, y_pred, zero_division=0))
 
     # Bước 7: Lưu toàn bộ Pipeline ra file priority_model.pkl
     with open(MODEL_PATH, "wb") as f:
         pickle.dump(pipeline, f)
-    print(f"Đã lưu mô hình tại: {MODEL_PATH}")
+    print(f"[Train] Saved model: {MODEL_PATH}")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,25 @@
 
 Ứng dụng quản lý đơn hàng bằng FastAPI, SQLAlchemy và Logistic Regression/TF-IDF.
 
+## Dữ liệu và mô hình
+
+Ứng dụng sử dụng dữ liệu giao dịch thật **UCI Online Retail II** (hơn 1 triệu dòng,
+CC BY 4.0): https://archive.ics.uci.edu/dataset/502/online+retail+ii.
+Nguồn này không có nhãn ưu tiên. Pipeline tạo nhãn nghiệp vụ minh bạch từ tổng tiền
+và số lượng theo hóa đơn: nhóm cao nhất là `High`, nhóm thấp nhất là `Low`, còn lại
+là `Medium`. Đây là nhãn suy luận phục vụ vận hành, không phải nhãn gốc của UCI.
+
+Tải dữ liệu, tiền xử lý và train lại:
+
+```powershell
+.\.venv\Scripts\python.exe download_real_data.py
+.\.venv\Scripts\python.exe train_model.py
+```
+
+`/seed?limit=30` sẽ lấy dữ liệu đã làm sạch và gom các dòng cùng hóa đơn thành một
+đơn hàng. Giao diện và API đã dùng tiếng Việt; nút AI nhận thêm số lượng, đơn giá
+và tổng tiền để dự đoán phù hợp với target mới.
+
 ## Chạy local
 
 ```powershell

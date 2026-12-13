@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .env
 orders.db
+data/online_retail_II.xlsx
+data/online_retail_II.zip
+data/order_priority_dataset.csv

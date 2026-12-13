@@ -49,7 +49,7 @@ except Exception:
     logger.exception("Không thể khởi tạo schema database khi import ứng dụng")
 
 # Khởi tạo ứng dụng FastAPI
-app = FastAPI(title="E-Commerce Order Management & AI Priority System")
+app = FastAPI(title="Quản lý đơn hàng và AI ưu tiên")
 
 # Dùng đường dẫn tuyệt đối tới thư mục templates để chạy ổn định trên Vercel serverless
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -96,6 +96,10 @@ def build_priority_features(
     ship_mode: str = "",
     segment: str = "",
     shipping_cost: float | None = None,
+    quantity: int = 1,
+    unit_price: float = 0.0,
+    order_total: float | None = None,
+    country: str = "",
 ) -> str:
     """Tạo input cùng format với dữ liệu thực tế dùng để train model."""
     parts = [product_name.strip(), product_description.strip()]
@@ -109,6 +113,12 @@ def build_priority_features(
         parts.append(f"Segment: {segment.strip()}")
     if shipping_cost is not None:
         parts.append(f"Shipping Cost: {shipping_cost:.2f}")
+    if country.strip():
+        parts.append(f"Country: {country.strip()}")
+    parts.append(f"Quantity: {max(1, quantity)}")
+    parts.append(f"Unit Price: {max(0.0, unit_price):.2f}")
+    computed_total = order_total if order_total is not None else max(0, quantity) * max(0.0, unit_price)
+    parts.append(f"Order Total: {max(0.0, computed_total):.2f}")
     return " | ".join(part for part in parts if part)
 
 
@@ -307,7 +317,7 @@ def seed_real_orders(
     reset: bool = Query(False),
     db: Session = Depends(get_db),
 ):
-    """Nạp dữ liệu thực tế từ Global Superstore CSV vào DB (tiện khởi tạo Supabase)."""
+    """Nạp dữ liệu giao dịch thật UCI đã làm sạch vào DB."""
     existing = db.query(models.Order).count()
     if existing > 0 and not reset:
         return {
@@ -388,6 +398,9 @@ def create_order_ui(
             ship_mode=ship_mode,
             segment=segment,
             shipping_cost=shipping_cost,
+            quantity=quantity,
+            unit_price=price,
+            order_total=quantity * price,
         ),
     )
 
@@ -546,6 +559,10 @@ def predict_priority_endpoint(payload: schemas.PriorityPredictRequest):
         ship_mode=payload.ship_mode,
         segment=payload.segment,
         shipping_cost=payload.shipping_cost,
+        quantity=payload.quantity,
+        unit_price=payload.unit_price,
+        order_total=payload.order_total,
+        country=payload.country,
     )
     predicted, confidence = predict_order_priority_with_confidence(feature_text)
     return {
@@ -569,6 +586,10 @@ def predict_priority_ui_endpoint(payload: schemas.PriorityPredictRequest):
         ship_mode=payload.ship_mode,
         segment=payload.segment,
         shipping_cost=payload.shipping_cost,
+        quantity=payload.quantity,
+        unit_price=payload.unit_price,
+        order_total=payload.order_total,
+        country=payload.country,
     )
     predicted, confidence = predict_order_priority_with_confidence(feature_text)
     return {
@@ -619,6 +640,9 @@ def create_order(
             ship_mode=item.ship_mode,
             segment=item.segment,
             shipping_cost=item.shipping_cost,
+            quantity=item.quantity,
+            unit_price=item.price,
+            order_total=item.quantity * item.price,
         )
         for item in payload.items
     )

@@ -253,6 +253,9 @@
                         ship_mode: document.getElementById("ship_mode").value,
                         segment: document.getElementById("segment").value,
                         shipping_cost: Number(document.getElementById("shipping_cost").value || 0),
+                        quantity: Number(document.getElementById("quantity").value || 1),
+                        unit_price: Number(document.getElementById("price").value || 0),
+                        order_total: Number(document.getElementById("quantity").value || 1) * Number(document.getElementById("price").value || 0),
                     })
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);

@@ -88,6 +88,10 @@ class PriorityPredictRequest(BaseModel):
     ship_mode: str = ""
     segment: str = ""
     shipping_cost: float | None = Field(None, ge=0)
+    quantity: int = Field(1, gt=0)
+    unit_price: float = Field(0, ge=0)
+    order_total: float | None = Field(None, ge=0)
+    country: str = ""
     """Request body cho API dự đoán priority riêng lẻ."""
     product_description: str = Field(..., min_length=1)  # Mô tả sản phẩm cần dự đoán
 
