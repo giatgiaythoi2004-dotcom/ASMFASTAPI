@@ -88,6 +88,30 @@ def resolve_priority(priority: str | None, description: str) -> schemas.Priority
     return predict_order_priority(description)  # Ngược lại gọi mô hình AI dự đoán
 
 
+def build_priority_features(
+    product_description: str,
+    product_name: str = "",
+    category: str = "",
+    sub_category: str = "",
+    ship_mode: str = "",
+    segment: str = "",
+    shipping_cost: float | None = None,
+) -> str:
+    """Tạo input cùng format với dữ liệu thực tế dùng để train model."""
+    parts = [product_name.strip(), product_description.strip()]
+    if category.strip():
+        parts.append(f"Category: {category.strip()}")
+    if sub_category.strip():
+        parts.append(f"Sub-Category: {sub_category.strip()}")
+    if ship_mode.strip():
+        parts.append(f"Ship Mode: {ship_mode.strip()}")
+    if segment.strip():
+        parts.append(f"Segment: {segment.strip()}")
+    if shipping_cost is not None:
+        parts.append(f"Shipping Cost: {shipping_cost:.2f}")
+    return " | ".join(part for part in parts if part)
+
+
 def _get_or_create_customer(
     db: Session,
     customer_id: int | None,
@@ -333,6 +357,11 @@ def create_order_ui(
     customer_address: str = Form("Chưa cập nhật"),
     product: str = Form(...),
     product_description: str = Form(""),
+    category: str = Form(""),
+    sub_category: str = Form(""),
+    ship_mode: str = Form(""),
+    segment: str = Form(""),
+    shipping_cost: float = Form(0.0),
     quantity: int = Form(1),
     price: float = Form(0.0),
     order_date: str = Form(""),
@@ -349,7 +378,18 @@ def create_order_ui(
             parsed_date = datetime.now()
 
     # Nếu priority là "Auto" thì AI tự phân loại từ tên + mô tả sản phẩm
-    resolved_priority = resolve_priority(priority, f"{product} {product_description}")
+    resolved_priority = resolve_priority(
+        priority,
+        build_priority_features(
+            product_description,
+            product_name=product,
+            category=category,
+            sub_category=sub_category,
+            ship_mode=ship_mode,
+            segment=segment,
+            shipping_cost=shipping_cost,
+        ),
+    )
 
     customer = _get_or_create_customer(
         db=db,
@@ -498,7 +538,16 @@ def delete_order_ui(order_id: int, db: Session = Depends(get_db)):
 )
 def predict_priority_endpoint(payload: schemas.PriorityPredictRequest):
     """API dự đoán nhãn priority (High/Medium/Low) và xác suất từ product_description."""
-    predicted, confidence = predict_order_priority_with_confidence(payload.product_description)
+    feature_text = build_priority_features(
+        payload.product_description,
+        product_name=payload.product_name,
+        category=payload.category,
+        sub_category=payload.sub_category,
+        ship_mode=payload.ship_mode,
+        segment=payload.segment,
+        shipping_cost=payload.shipping_cost,
+    )
+    predicted, confidence = predict_order_priority_with_confidence(feature_text)
     return {
         "product_description": payload.product_description,
         "predicted_priority": predicted,
@@ -512,7 +561,16 @@ def predict_priority_endpoint(payload: schemas.PriorityPredictRequest):
 )
 def predict_priority_ui_endpoint(payload: schemas.PriorityPredictRequest):
     """Dự đoán cho giao diện HTML; không lộ API key ở phía trình duyệt."""
-    predicted, confidence = predict_order_priority_with_confidence(payload.product_description)
+    feature_text = build_priority_features(
+        payload.product_description,
+        product_name=payload.product_name,
+        category=payload.category,
+        sub_category=payload.sub_category,
+        ship_mode=payload.ship_mode,
+        segment=payload.segment,
+        shipping_cost=payload.shipping_cost,
+    )
+    predicted, confidence = predict_order_priority_with_confidence(feature_text)
     return {
         "product_description": payload.product_description,
         "predicted_priority": predicted,
@@ -553,7 +611,15 @@ def create_order(
 
     # Ghép tên sản phẩm và mô tả từ tất cả items để mô hình AI có đủ ngữ cảnh dự đoán
     combined_desc = " ".join(
-        f"{item.product_name} {item.product_description}".strip()
+        build_priority_features(
+            item.product_description,
+            product_name=item.product_name,
+            category=item.category,
+            sub_category=item.sub_category,
+            ship_mode=item.ship_mode,
+            segment=item.segment,
+            shipping_cost=item.shipping_cost,
+        )
         for item in payload.items
     )
     resolved_priority = resolve_priority(payload.priority, combined_desc)

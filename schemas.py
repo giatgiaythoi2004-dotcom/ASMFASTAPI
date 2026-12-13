@@ -14,6 +14,11 @@ PriorityInput = Literal["Auto", "High", "Medium", "Low"]
 
 
 class OrderItemInput(BaseModel):
+    category: str = ""
+    sub_category: str = ""
+    ship_mode: str = ""
+    segment: str = ""
+    shipping_cost: float | None = Field(None, ge=0)
     """Dữ liệu từng sản phẩm khi gửi request tạo đơn qua POST /orders."""
     product_id: int | None = None  # Nếu truyền ID có sẵn sẽ cập nhật/tái sử dụng sản phẩm đó
     product_name: str = Field(..., min_length=1)  # Tên sản phẩm (không được rỗng)
@@ -77,6 +82,12 @@ class OrderOut(BaseModel):
 
 
 class PriorityPredictRequest(BaseModel):
+    product_name: str = ""
+    category: str = ""
+    sub_category: str = ""
+    ship_mode: str = ""
+    segment: str = ""
+    shipping_cost: float | None = Field(None, ge=0)
     """Request body cho API dự đoán priority riêng lẻ."""
     product_description: str = Field(..., min_length=1)  # Mô tả sản phẩm cần dự đoán
 

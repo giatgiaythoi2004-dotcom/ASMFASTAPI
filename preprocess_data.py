@@ -105,8 +105,9 @@ def preprocess_raw_dataset(
 
     # Bước 9: Lưu file CSV đã làm sạch ra đĩa
     cleaned_df.to_csv(output_path, index=False, encoding="utf-8-sig")
-    print(f"[Tiền xử lý] Dữ liệu thô: {initial_rows} dòng -> Sau làm sạch: {len(cleaned_df)} dòng")
-    print(f"[Tiền xử lý] Đã lưu dữ liệu sạch tại: {output_path}")
+    # Dùng ASCII trong log để script chạy được cả trên Windows console cp1252.
+    print(f"[Preprocess] Raw rows: {initial_rows} -> cleaned rows: {len(cleaned_df)}")
+    print(f"[Preprocess] Saved cleaned dataset: {output_path}")
     return cleaned_df
 
 

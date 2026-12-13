@@ -126,6 +126,7 @@
 
     <div class="card">
         <h2 style="margin-top: 0; font-size: 17px;">Tạo đơn hàng mới</h2>
+        <p class="meta">AI target: Order Priority — High / Medium / Low (Critical được gộp vào High).</p>
         <form action="/orders/ui" method="POST" class="grid">
             <div>
                 <label for="customer_name">Tên khách hàng (customer_name)</label>
@@ -143,6 +144,37 @@
             <div class="span-2">
                 <label for="product">Sản phẩm (product)</label>
                 <input id="product" type="text" name="product" required>
+            </div>
+            <div>
+                <label for="category">Category</label>
+                <input id="category" type="text" name="category" placeholder="Technology">
+            </div>
+            <div>
+                <label for="sub_category">Sub-category</label>
+                <input id="sub_category" type="text" name="sub_category" placeholder="Phones">
+            </div>
+            <div>
+                <label for="ship_mode">Ship mode</label>
+                <select id="ship_mode" name="ship_mode">
+                    <option value="">Chưa chọn</option>
+                    <option>Same Day</option>
+                    <option>First Class</option>
+                    <option>Second Class</option>
+                    <option>Standard Class</option>
+                </select>
+            </div>
+            <div>
+                <label for="segment">Segment</label>
+                <select id="segment" name="segment">
+                    <option value="">Chưa chọn</option>
+                    <option>Consumer</option>
+                    <option>Corporate</option>
+                    <option>Home Office</option>
+                </select>
+            </div>
+            <div>
+                <label for="shipping_cost">Shipping cost</label>
+                <input id="shipping_cost" type="number" step="0.01" min="0" name="shipping_cost" value="0">
             </div>
             <div>
                 <label for="order_date">Ngày đặt hàng (order_date)</label>
@@ -188,7 +220,16 @@
         document.getElementById("btn-predict").addEventListener("click", async () => {
             const desc = document.getElementById("product_description").value.trim();
             const prod = document.getElementById("product").value.trim();
-            const text = desc || prod;
+            const featureParts = [
+                prod,
+                desc,
+                document.getElementById("category").value.trim() && `Category: ${document.getElementById("category").value.trim()}`,
+                document.getElementById("sub_category").value.trim() && `Sub-Category: ${document.getElementById("sub_category").value.trim()}`,
+                document.getElementById("ship_mode").value && `Ship Mode: ${document.getElementById("ship_mode").value}`,
+                document.getElementById("segment").value && `Segment: ${document.getElementById("segment").value}`,
+                `Shipping Cost: ${document.getElementById("shipping_cost").value || "0"}`,
+            ].filter(Boolean);
+            const text = featureParts.join(" | ");
             const out = document.getElementById("predict-result");
             if (!text) {
                 out.textContent = "Vui lòng nhập mô tả sản phẩm trước.";
@@ -199,7 +240,15 @@
                 const res = await fetch("/predict-priority/ui", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ product_description: text })
+                    body: JSON.stringify({
+                        product_description: desc || prod,
+                        product_name: prod,
+                        category: document.getElementById("category").value,
+                        sub_category: document.getElementById("sub_category").value,
+                        ship_mode: document.getElementById("ship_mode").value,
+                        segment: document.getElementById("segment").value,
+                        shipping_cost: Number(document.getElementById("shipping_cost").value || 0),
+                    })
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
