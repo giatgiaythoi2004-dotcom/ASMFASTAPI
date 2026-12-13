@@ -3,11 +3,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": [
-        "templates/**",
-        "priority_model.pkl",
-        "order_priority_dataset.csv"
-      ]
+      "includeFiles": "{templates/**,priority_model.pkl,order_priority_dataset.csv}"
     }
   },
   "routes": [
