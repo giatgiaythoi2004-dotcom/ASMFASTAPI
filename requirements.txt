@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+jinja2
+python-multipart
+psycopg2-binary
+python-dotenv
+scikit-learn==1.9.1
+openai

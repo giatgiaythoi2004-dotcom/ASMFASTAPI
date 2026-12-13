@@ -1,0 +1,3 @@
+# Thư viện chỉ dùng ở local khi chạy preprocess_data.py và train_model.py
+-r requirements.txt
+pandas

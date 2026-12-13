@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Đơn hàng TMĐT - Module 1</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1180px;
+            margin: 32px auto;
+            padding: 0 18px;
+            color: #1f2937;
+        }
+
+        .card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 24px;
+            background: #f9fafb;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .span-3 {
+            grid-column: span 3;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .btn {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #1d4ed8;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 16px;
+        }
+
+        .btn-edit {
+            background: #f59e0b;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            border: 1px solid #e5e7eb;
+            padding: 9px;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Quản lý Đơn hàng (Orders)</h1>
+
+    <div class="card">
+        <h2 style="margin-top: 0; font-size: 17px;">Tạo đơn hàng mới</h2>
+        <form action="/orders/ui" method="POST" class="grid">
+            <div>
+                <label for="customer_name">Tên khách hàng (customer_name)</label>
+                <input id="customer_name" type="text" name="customer_name" required>
+            </div>
+            <div>
+                <label for="customer_mobile">Số điện thoại (mobile)</label>
+                <input id="customer_mobile" type="text" name="customer_mobile" value="0901234567" required>
+            </div>
+            <div>
+                <label for="customer_address">Địa chỉ giao hàng (address)</label>
+                <input id="customer_address" type="text" name="customer_address" value="TP. Hồ Chí Minh" required>
+            </div>
+
+            <div class="span-2">
+                <label for="product">Sản phẩm (product)</label>
+                <input id="product" type="text" name="product" required>
+            </div>
+            <div>
+                <label for="order_date">Ngày đặt hàng (order_date)</label>
+                <input id="order_date" type="datetime-local" name="order_date">
+            </div>
+
+            <div>
+                <label for="quantity">Số lượng (quantity)</label>
+                <input id="quantity" type="number" min="1" name="quantity" value="1" required>
+            </div>
+            <div>
+                <label for="price">Đơn giá (price)</label>
+                <input id="price" type="number" step="0.01" min="0" name="price" value="0" required>
+            </div>
+            <div>
+                <label for="status">Trạng thái (status)</label>
+                <input id="status" type="text" name="status" value="Pending" required>
+            </div>
+
+            <div class="span-2">
+                <label for="product_description">Mô tả sản phẩm / ghi chú đơn (product_description)</label>
+                <input id="product_description" type="text" name="product_description" required>
+            </div>
+            <div>
+                <label for="priority">Mức độ ưu tiên (priority)</label>
+                <select id="priority" name="priority">
+                    <option value="Auto" selected>Auto (AI)</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <div class="span-3" style="display: flex; gap: 10px; align-items: center;">
+                <button type="submit" class="btn btn-primary">+ Thêm đơn hàng</button>
+                <button type="button" id="btn-predict" class="btn" style="background: #0f766e; color: #fff; font-weight: 600; padding: 10px 14px;">Dự đoán Priority (AI)</button>
+                <span id="predict-result" class="meta"></span>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("btn-predict").addEventListener("click", async () => {
+            const desc = document.getElementById("product_description").value.trim();
+            const prod = document.getElementById("product").value.trim();
+            const text = desc || prod;
+            const out = document.getElementById("predict-result");
+            if (!text) {
+                out.textContent = "Vui lòng nhập mô tả sản phẩm trước.";
+                return;
+            }
+            const res = await fetch("/predict-priority", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ product_description: text })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById("priority").value = data.predicted_priority;
+                const pct = Math.round((data.confidence[data.predicted_priority] || 0) * 100);
+                out.textContent = `AI gợi ý: ${data.predicted_priority} (${pct}%)`;
+            } else {
+                out.textContent = "Không thể dự đoán.";
+            }
+        });
+    </script>
+
+    <h2>Danh sách đơn hàng</h2>
+    {% if stats %}
+    <div class="card" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <div><strong>Tổng đơn:</strong> {{ stats.total_orders }}</div>
+        <div><strong style="color: #dc2626;">High:</strong> {{ stats.by_priority.High }}</div>
+        <div><strong style="color: #d97706;">Medium:</strong> {{ stats.by_priority.Medium }}</div>
+        <div><strong style="color: #059669;">Low:</strong> {{ stats.by_priority.Low }}</div>
+        <div><strong>Tổng doanh thu:</strong> {{ stats.total_revenue }}</div>
+    </div>
+    {% endif %}
+
+    <form action="/orders/ui" method="GET" class="card" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
+        <div>
+            <label for="filter_q">Tìm kiếm (khách hàng / sản phẩm / mô tả)</label>
+            <input id="filter_q" type="text" name="q" value="{{ filter_q or '' }}" placeholder="Nhập từ khóa...">
+        </div>
+        <div>
+            <label for="filter_priority">Lọc Priority</label>
+            <select id="filter_priority" name="priority">
+                <option value="">Tất cả</option>
+                <option value="High" {% if filter_priority == "High" %}selected{% endif %}>High</option>
+                <option value="Medium" {% if filter_priority == "Medium" %}selected{% endif %}>Medium</option>
+                <option value="Low" {% if filter_priority == "Low" %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div>
+            <label for="filter_status">Lọc Status</label>
+            <select id="filter_status" name="status">
+                <option value="">Tất cả</option>
+                <option value="Pending" {% if filter_status == "Pending" %}selected{% endif %}>Pending</option>
+                <option value="Processing" {% if filter_status == "Processing" %}selected{% endif %}>Processing</option>
+                <option value="Shipped" {% if filter_status == "Shipped" %}selected{% endif %}>Shipped</option>
+                <option value="Completed" {% if filter_status == "Completed" %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 6px;">
+            <button type="submit" class="btn btn-primary" style="padding: 8px 14px;">Lọc</button>
+            <a href="/orders/ui" class="btn" style="background: #e5e7eb; color: #111827; padding: 8px 12px;">Reset</a>
+        </div>
+    </form>
+
+    {% if orders %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>order_id</th>
+                    <th>customer_name</th>
+                    <th>product</th>
+                    <th>product_description</th>
+                    <th>total</th>
+                    <th>order_date</th>
+                    <th>priority</th>
+                    <th>status</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td>#{{ o.order_id }}</td>
+                    <td>
+                        <strong>{{ o.customer_name }}</strong><br>
+                        <span class="meta">{{ o.customer_mobile }} — {{ o.customer_address }}</span>
+                    </td>
+                    <td>{{ o.product }}</td>
+                    <td>{{ o.product_description }}</td>
+                    <td><strong>{{ o.total }}</strong></td>
+                    <td>{{ o.order_date.strftime("%Y-%m-%d %H:%M") if o.order_date else "" }}</td>
+                    <td><strong>{{ o.priority }}</strong></td>
+                    <td>{{ o.status }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="/orders/ui/{{ o.order_id }}/edit" class="btn btn-edit">Sửa</a>
+                            <form action="/orders/ui/{{ o.order_id }}/delete" method="POST"
+                                onsubmit="return confirm('Xóa đơn hàng #{{ o.order_id }}?');">
+                                <button type="submit" class="btn btn-delete">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Chưa có đơn hàng nào trong cơ sở dữ liệu.</p>
+    {% endif %}
+
+    <h2>Lịch sử Email phản hồi AI (OrderLogs - Priority High)</h2>
+    {% if order_logs %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>log_id</th>
+                    <th>order_id</th>
+                    <th>customer_name</th>
+                    <th>email_subject</th>
+                    <th>email_body</th>
+                    <th>ai_provider</th>
+                    <th>created_at</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in order_logs %}
+                <tr>
+                    <td>#{{ log.id }}</td>
+                    <td>#{{ log.order_id }}</td>
+                    <td><strong>{{ log.customer_name }}</strong></td>
+                    <td>{{ log.email_subject }}</td>
+                    <td style="white-space: pre-line;">{{ log.email_body }}</td>
+                    <td>{{ log.ai_provider }}</td>
+                    <td>{{ log.created_at.strftime("%Y-%m-%d %H:%M") if log.created_at else "" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="meta">Chưa có email AI nào được tạo (tự động tạo khi có đơn Priority = High).</p>
+    {% endif %}
+</body>
+
+</html>
