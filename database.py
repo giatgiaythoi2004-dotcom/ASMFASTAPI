@@ -25,6 +25,12 @@ DATABASE_URL = (
     or DEFAULT_SQLITE_URL
 )
 
+# Nếu người dùng dán nhầm cả "DATABASE_URL=" vào ô Value của Vercel,
+# tự chuẩn hóa để function không bị crash ngay lúc import.
+if DATABASE_URL.startswith("DATABASE_URL="):
+    DATABASE_URL = DATABASE_URL.split("=", 1)[1].strip()
+DATABASE_URL = DATABASE_URL.strip().strip('"').strip("'")
+
 # Một số nền tảng trả về prefix "postgres://", cần đổi sang "postgresql://" cho SQLAlchemy 2.x
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
