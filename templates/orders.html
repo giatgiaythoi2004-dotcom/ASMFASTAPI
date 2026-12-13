@@ -194,18 +194,21 @@
                 out.textContent = "Vui lòng nhập mô tả sản phẩm trước.";
                 return;
             }
-            const res = await fetch("/predict-priority", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ product_description: text })
-            });
-            if (res.ok) {
+            out.textContent = "Đang dự đoán...";
+            try {
+                const res = await fetch("/predict-priority/ui", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ product_description: text })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 document.getElementById("priority").value = data.predicted_priority;
                 const pct = Math.round((data.confidence[data.predicted_priority] || 0) * 100);
                 out.textContent = `AI gợi ý: ${data.predicted_priority} (${pct}%)`;
-            } else {
-                out.textContent = "Không thể dự đoán.";
+            } catch (error) {
+                console.error("Prediction failed", error);
+                out.textContent = "Không thể dự đoán lúc này. Vui lòng thử lại.";
             }
         });
     </script>

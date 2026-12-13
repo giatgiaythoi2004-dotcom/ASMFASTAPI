@@ -506,6 +506,20 @@ def predict_priority_endpoint(payload: schemas.PriorityPredictRequest):
     }
 
 
+@app.post(
+    "/predict-priority/ui",
+    response_model=schemas.PriorityPredictResponse,
+)
+def predict_priority_ui_endpoint(payload: schemas.PriorityPredictRequest):
+    """Dự đoán cho giao diện HTML; không lộ API key ở phía trình duyệt."""
+    predicted, confidence = predict_order_priority_with_confidence(payload.product_description)
+    return {
+        "product_description": payload.product_description,
+        "predicted_priority": predicted,
+        "confidence": confidence,
+    }
+
+
 @app.get(
     "/order-logs",
     response_model=list[schemas.OrderLogOut],
